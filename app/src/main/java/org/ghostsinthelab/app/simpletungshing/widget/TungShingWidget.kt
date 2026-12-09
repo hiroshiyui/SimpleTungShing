@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
@@ -88,8 +89,12 @@ class TungShingWidget : GlanceAppWidget() {
             state[REFRESHED_AT]
             val previewDate = state[PREVIEW_DATE]?.let(LocalDate::ofEpochDay)
             val settings by settingsFlow.collectAsState(initialSettings)
-            GlanceTheme {
-                Content(previewDate ?: LocalDate.now(), calendar, settings, preview = previewDate != null)
+            // Re-resolved on every composition, so a refresh picks up the current language
+            // even when this process's configuration still carries an old one.
+            CompositionLocalProvider(LocalContext provides WidgetLocale.localize(context)) {
+                GlanceTheme {
+                    Content(previewDate ?: LocalDate.now(), calendar, settings, preview = previewDate != null)
+                }
             }
         }
     }

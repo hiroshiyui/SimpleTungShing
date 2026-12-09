@@ -39,6 +39,14 @@ android {
     androidResources {
         generateLocaleConfig = true
     }
+    // Keep every language in the base APK of an app bundle: the in-app language picker and
+    // the widget's WidgetLocale switch locales at runtime, which a language split would leave
+    // without the strings for any language but the device's.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     // F-Droid rejects the Google Play "Dependency metadata" signing block, so leave it out.
     dependenciesInfo {
         includeInApk = false
