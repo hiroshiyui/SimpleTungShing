@@ -6,6 +6,9 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -51,9 +54,11 @@ fun LanguageSection() {
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            // Intrinsic height lets every segment match the tallest, when a label wraps at a large font size.
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 LANGUAGES.forEachIndexed { index, (tag, label) ->
                     SegmentedButton(
+                        modifier = Modifier.fillMaxHeight(),
                         selected = tag == current,
                         onClick = { localeManager?.applicationLocales = LocaleList.forLanguageTags(tag) },
                         shape = SegmentedButtonDefaults.itemShape(index, LANGUAGES.size),

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
@@ -28,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -176,26 +176,16 @@ private fun DayCell(
             .clip(shape)
             .background(if (isSelected) colors.primary else Color.Transparent)
             .border(1.dp, if (isToday && !isSelected) colors.primary else Color.Transparent, shape)
-            // The description goes outside selectable so both land in one accessibility node.
-            .semantics { contentDescription = description }
             .selectable(selected = isSelected, enabled = inRange, role = Role.Button, onClick = onClick)
+            // On the clickable node itself, so the description, role and selected state are one item.
+            .semantics { contentDescription = description }
             .alpha(if (inRange) 1f else 0.38f),
+        contentAlignment = Alignment.Center,
     ) {
-        if (dot) {
-            // The dot sits under the lunar label, in the tertiary colour, which stands apart
-            // from the primary used for selection and today, in both light and dark themes.
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 3.dp)
-                    .size(6.dp)
-                    .background(if (isSelected) colors.onPrimary else colors.tertiary, CircleShape),
-            )
-        }
         Column(
-            modifier = Modifier.fillMaxSize().padding(bottom = if (dot) 9.dp else 0.dp),
+            // The texts are already in the description; without this TalkBack reads them again.
+            modifier = Modifier.clearAndSetSemantics {},
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 cell.date.dayOfMonth.toString(),
@@ -204,6 +194,7 @@ private fun DayCell(
                 color = if (isSelected) colors.onPrimary else colors.onSurface,
             )
             cell.label?.let {
+                // Wraps rather than clipping: a cut month name (十一月 → 十一) would read as a lunar day.
                 Text(
                     it,
                     style = MaterialTheme.typography.labelSmall,
@@ -212,10 +203,25 @@ private fun DayCell(
                         cell.highlighted -> colors.primary
                         else -> colors.onSurfaceVariant
                     },
-                    maxLines = 1,
-                    softWrap = false,
+                    textAlign = TextAlign.Center,
                 )
             }
+            // The dot sits in its own slot under the label, so it never overlaps a wrapped label;
+            // the slot is kept on unmarked days too, so the numbers of a row stay aligned. The
+            // tertiary colour stands apart from the primary used for selection and today.
+            Box(
+                Modifier
+                    .padding(top = 2.dp)
+                    .size(6.dp)
+                    .background(
+                        when {
+                            !dot -> Color.Transparent
+                            isSelected -> colors.onPrimary
+                            else -> colors.tertiary
+                        },
+                        CircleShape,
+                    ),
+            )
         }
     }
 }

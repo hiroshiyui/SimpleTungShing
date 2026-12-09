@@ -144,8 +144,13 @@ class TungShingWidget : GlanceAppWidget() {
         Box(modifier = GlanceModifier.fillMaxSize().padding(settings.marginDp.dp)) {
             // RemoteViews refuses a list adapter outside a real widget host ("setRemoteAdapter
             // can only be used for AppWidgets"), so the preview shows the scroll layout as a
-            // plain, clipped column instead of nothing.
-            Body(today, calendar, settings, moon, lines, if (preview) layout.copy(scroll = false) else layout)
+            // plain, clipped column instead of nothing. Its lines still wrap as in the list, so
+            // they read in full instead of ending in an ellipsis the placed widget never shows.
+            Body(
+                today, calendar, settings, moon, lines,
+                layout = if (preview) layout.copy(scroll = false) else layout,
+                wrapLines = layout.scroll,
+            )
         }
     }
 
@@ -161,7 +166,8 @@ class TungShingWidget : GlanceAppWidget() {
      * The background and the text lines. Three states: data run out (notice only),
      * date outside the dataset (solar date and a notice, carried in [lines] with no 干支),
      * or the almanac lines as [layout] allows. When [WidgetLayout.scroll] is set the lines
-     * go into a [LazyColumn] the user can scroll, since nothing smaller stays readable.
+     * go into a [LazyColumn] the user can scroll, since nothing smaller stays readable;
+     * [wrapLines] lets them wrap, in that list and in the preview's stand-in for it.
      */
     @Composable
     private fun Body(
@@ -171,6 +177,7 @@ class TungShingWidget : GlanceAppWidget() {
         moon: MoonPhase?,
         lines: Lines,
         layout: WidgetLayout,
+        wrapLines: Boolean,
     ) {
         val context = LocalContext.current
         val horizontal = when (settings.alignment) {
@@ -217,7 +224,7 @@ class TungShingWidget : GlanceAppWidget() {
         val scale = layout.scale
         // In the scrolling list height is unlimited, so lines wrap instead of ellipsizing:
         // a wide line (large font, narrow widget) is read in full by scrolling, not cut.
-        val wrap = if (layout.scroll) Int.MAX_VALUE else 1
+        val wrap = if (wrapLines) Int.MAX_VALUE else 1
         val items: List<@Composable () -> Unit> = buildList {
             add { Line(lines.header, scale, GlanceTheme.colors.onSurfaceVariant, textAlign, wrap) }
             add {
