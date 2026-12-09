@@ -1,0 +1,7 @@
+Hi! This release puts the lunar date first:
+
+* The widget now shows the lunar date at the top, above the weekday and month.
+* The widget no longer switches to English after midnight on a phone set to 台灣漢語.
+* At large font sizes, a lunar month name in the calendar wraps instead of being cut short, so 十一月 no longer looks like day 十一.
+* TalkBack reads each calendar day once.
+* The widget preview wraps long lines instead of cutting them off.
