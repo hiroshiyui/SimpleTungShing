@@ -7,6 +7,7 @@ import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import android.util.Log
+import java.util.Locale
 
 /**
  * Gives the widget a context in the language the user has chosen now, rather than the one
@@ -24,12 +25,20 @@ internal object WidgetLocale {
     private const val TAG = "WidgetLocale"
 
     fun localize(context: Context): Context {
-        val config = context.resources.configuration
+        val processLocales = context.resources.configuration.locales
         val current = currentLocales(context)
-        if (current.isEmpty || config.locales[0] == current[0]) return context
-        Log.w(TAG, "Process locales [${config.locales.toLanguageTags()}] differ from current [${current.toLanguageTags()}]")
-        return context.createConfigurationContext(Configuration(config).apply { setLocales(current) })
+        if (current.isEmpty || sameLocale(processLocales[0], current[0])) return context
+        Log.w(TAG, "Process locales [${processLocales.toLanguageTags()}] differ from current [${current.toLanguageTags()}]")
+        // An override holding only the locales: every other field still follows the process.
+        return context.createConfigurationContext(Configuration().apply { setLocales(current) })
     }
+
+    /**
+     * Whether two locales pick the same strings: language, script and region, ignoring
+     * Unicode extensions such as Android 14's regional preferences (`zh-Hant-TW-u-fw-mon`),
+     * which one source may carry and the other not.
+     */
+    fun sameLocale(a: Locale, b: Locale): Boolean = a.stripExtensions() == b.stripExtensions()
 
     /**
      * On Android 13+ [LocaleManager] answers from the system service, so it is current even
