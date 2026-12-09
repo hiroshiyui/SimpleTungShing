@@ -226,6 +226,9 @@ class TungShingWidget : GlanceAppWidget() {
         // a wide line (large font, narrow widget) is read in full by scrolling, not cut.
         val wrap = if (wrapLines) Int.MAX_VALUE else 1
         val items: List<@Composable () -> Unit> = buildList {
+            // The lunar date leads, as the widget's main subject; WidgetFit only sums the
+            // lines, so their order does not change what fits.
+            add { Line(lines.lunar, scale, GlanceTheme.colors.onSurface, textAlign, wrap) }
             add { Line(lines.header, scale, GlanceTheme.colors.onSurfaceVariant, textAlign, wrap) }
             add {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -243,7 +246,6 @@ class TungShingWidget : GlanceAppWidget() {
                     }
                 }
             }
-            add { Line(lines.lunar, scale, GlanceTheme.colors.onSurface, textAlign, wrap) }
             if (layout.showObservance && lines.observance != null) {
                 add { Line(lines.observance, scale, GlanceTheme.colors.primary, textAlign, maxOf(wrap, if (layout.observanceWraps) 2 else 1)) }
             }
