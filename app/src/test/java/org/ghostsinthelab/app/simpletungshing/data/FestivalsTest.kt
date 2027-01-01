@@ -9,7 +9,7 @@ import java.time.LocalDate
 /**
  * [SolarTerms] dates and names, and the [Festivals] tables on top of them and the real
  * dataset. Expected dates are the Taiwan-time ones CWA publishes, so a drift in the
- * Meeus solar-longitude routine past the day boundary shows up here.
+ * solar-longitude routine past the day boundary shows up here.
  */
 class FestivalsTest {
     private val calendar = File("src/main/assets/${CalendarData.ASSET_NAME}").bufferedReader()
