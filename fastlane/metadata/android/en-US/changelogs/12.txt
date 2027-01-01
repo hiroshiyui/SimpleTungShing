@@ -1,0 +1,6 @@
+Hi! This release corrects two solar terms (節氣):
+
+* 小暑 in 2045 is now July 7, and 驚蟄 in 2047 is now March 6. I showed both one day early, which also gave that day the wrong 建除, 黃道／黑道 and 宜忌.
+* I now calculate solar terms more precisely: all 696 from 2022 to 2050 match the dates published by the Hong Kong Observatory.
+
+Many thanks to @MohamedRef, who checked my dates, found this error and reported it!
